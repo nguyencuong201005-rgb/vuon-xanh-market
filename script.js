@@ -104,38 +104,43 @@ function addToCart(id) {
     renderCart();
 }
 
-// Hiển thị giỏ hàng
+// Hiển thị giỏ hàng theo bố cục mới
 function renderCart() {
     const container = document.getElementById("cart-items");
-
-    let total = 0;
+    let subtotal = 0;
     let count = 0;
 
     container.innerHTML = cart.map(item => {
         const product = products.find(p => p.id === item.id);
-
         if (!product) return "";
-
-        const subtotal = product.price * item.quantity;
-
-        total += subtotal;
+        const lineTotal = product.price * item.quantity;
+        subtotal += lineTotal;
         count += item.quantity;
-
         return `
             <div class="cart-row">
-                <div>
-                    <b>${product.name}</b>
-                    <p>${money(product.price)} x ${item.quantity}</p>
-                    <button onclick="changeQuantity('${item.id}', -1)">-</button>
-                    <button onclick="changeQuantity('${item.id}', 1)">+</button>
+                <img class="cart-product-image" src="${product.image}" alt="${product.name}">
+                <div class="cart-product-info">
+                    <strong>${product.name}</strong>
+                    <small>${product.unit || ""}</small>
+                    <b class="cart-product-price">${money(product.price)}</b>
+                    <div class="quantity-control">
+                        <button type="button" aria-label="Giảm" onclick="changeQuantity('${item.id}', -1)">−</button>
+                        <span>${item.quantity}</span>
+                        <button type="button" aria-label="Tăng" onclick="changeQuantity('${item.id}', 1)">+</button>
+                    </div>
                 </div>
-                <b>${money(subtotal)}</b>
+                <strong class="cart-line-total">${money(lineTotal)}</strong>
             </div>
         `;
     }).join("");
 
     document.getElementById("cart-count").textContent = count;
-    document.getElementById("cart-total").textContent = money(total);
+    document.getElementById("cart-subtotal").textContent = money(subtotal);
+    document.getElementById("cart-total").textContent = money(subtotal);
+    document.getElementById("cart-bottom-total").textContent = money(subtotal);
+    document.getElementById("cart-bottom-count").textContent = count;
+    document.getElementById("cart-empty").style.display = count ? "none" : "block";
+    updateCartAddress();
 }
 
 // Tăng giảm số lượng
@@ -153,13 +158,44 @@ function changeQuantity(id, amount) {
     renderCart();
 }
 
-// Đóng mở giỏ hàng
-function toggleCart() {
+// Mở/đóng giỏ hàng
+function toggleCart(force) {
     const panel = document.getElementById("cart-panel");
-
-    panel.style.display =
-        panel.style.display === "block" ? "none" : "block";
+    const overlay = document.getElementById("cart-overlay");
+    const shouldOpen = typeof force === "boolean" ? force : !panel.classList.contains("open");
+    panel.classList.toggle("open", shouldOpen);
+    overlay.classList.toggle("show", shouldOpen);
+    document.body.classList.toggle("cart-is-open", shouldOpen);
+    if (shouldOpen) updateCartAddress();
 }
+
+let deliveryMode = "home";
+
+function setDeliveryMode(mode) {
+    deliveryMode = mode;
+    document.querySelectorAll(".delivery-tab").forEach(button => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+    });
+    document.getElementById("cart-address-card").hidden = mode !== "home";
+    document.getElementById("pickup-note").hidden = mode !== "pickup";
+    document.getElementById("delivery-time").setAttribute("aria-label", mode === "home" ? "Thời gian giao hàng" : "Thời gian nhận tại cửa hàng");
+    updateCartAddress();
+}
+
+function updateCartAddress() {
+    const address = JSON.parse(localStorage.getItem("deliveryAddress") || "null");
+    const detail = document.getElementById("cart-address-detail");
+    const contact = document.getElementById("cart-address-contact");
+    if (!detail || !contact) return;
+    if (address && address.address) {
+        detail.textContent = address.address;
+        contact.textContent = [address.customerName, address.phone].filter(Boolean).join(" · ");
+    } else {
+        detail.textContent = "Chạm để thêm địa chỉ giao hàng";
+        contact.textContent = "";
+    }
+}
+
 function openAddressModal(placeOrderAfterSave = false) {
     const oldModal = document.getElementById("address-modal");
     if (oldModal) oldModal.remove();
@@ -243,8 +279,6 @@ function openAddressModal(placeOrderAfterSave = false) {
 
                     <form id="address-form">
                         <label>Tỉnh/Thành phố *</label>
-                        <label>Tỉnh/Thành phố *</label>
-                        <label>Tỉnh/Thành phố *</label>
                     <input name="city" id="city-select" required readonly
                         value="${saved.city || "Thành phố Hải Phòng"}"
                         placeholder="Chọn tỉnh/thành phố"
@@ -252,7 +286,6 @@ function openAddressModal(placeOrderAfterSave = false) {
                         border:1px solid #ddd;border-radius:8px;
                         box-sizing:border-box;background:white;cursor:pointer">
 
-                        <label>Phường/Xã *</label>
                         <label>Phường/Xã *</label>
                         <input name="ward" id="ward-select" required readonly
                             value="${saved.ward || ""}"
@@ -503,77 +536,74 @@ form.onsubmit = function(event) {
 // Đóng hàm openAddressModal
 }
 
-// Đặt hàng
+// Đặt hàng và lưu đầy đủ lựa chọn của khách vào Firestore
 function checkout() {
     if (cart.length === 0) {
         alert("Giỏ hàng đang trống!");
         return;
     }
 
-    const addressInfo = JSON.parse(
-        localStorage.getItem("deliveryAddress") || "null"
-    );
-
-    if (!addressInfo) {
+    const addressInfo = JSON.parse(localStorage.getItem("deliveryAddress") || "null");
+    if (deliveryMode === "home" && (!addressInfo || !addressInfo.address)) {
         openAddressModal(true);
         return;
     }
 
+    const deliveryTime = document.getElementById("delivery-time").value;
+    if (!deliveryTime) {
+        alert("Vui lòng chọn thời gian nhận hàng!");
+        document.getElementById("delivery-time").focus();
+        return;
+    }
+
+    const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || "Chuyển khoản";
+
     try {
         const orderItems = cart.map(item => {
             const product = products.find(p => p.id === item.id);
-
-            if (!product) {
-                throw new Error("Không tìm thấy sản phẩm!");
-            }
-
-            return {
-                id: item.id,
-                name: product.name,
-                price: product.price,
-                quantity: item.quantity
-            };
+            if (!product) throw new Error("Không tìm thấy sản phẩm trong giỏ hàng!");
+            return { id: item.id, name: product.name, price: product.price, quantity: item.quantity };
         });
 
-        const orderTotal = orderItems.reduce(
-            (sum, item) => sum + item.price * item.quantity,
-            0
-        );
+        const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const orderAddress = deliveryMode === "home" ? addressInfo.address : "Nhận tại cửa hàng Vườn Xanh Market";
 
         addDoc(collection(db, "orders"), {
-            customerName: addressInfo.customerName,
-            phone: addressInfo.phone,
-            address: addressInfo.address,
-            note: "",
+            customerName: deliveryMode === "home" ? addressInfo.customerName : (addressInfo?.customerName || "Khách nhận tại cửa hàng"),
+            phone: deliveryMode === "home" ? addressInfo.phone : (addressInfo?.phone || ""),
+            address: orderAddress,
+            deliveryMethod: deliveryMode === "home" ? "Giao hàng tận nhà" : "Nhận tại cửa hàng",
+            deliveryTime: deliveryTime,
+            paymentMethod: paymentMethod,
+            shippingFee: 0,
+            subtotal: subtotal,
+            note: "Phí giao hàng (nếu có) sẽ được cửa hàng xác nhận.",
             items: orderItems,
-            total: orderTotal,
+            total: subtotal,
             status: "pending",
             createdAt: serverTimestamp()
         }).then(orderRef => {
             cart = [];
             renderCart();
-
-            alert(
-                "ĐẶT HÀNG THÀNH CÔNG!\n" +
-                "Mã đơn hàng: " + orderRef.id
-            );
+            document.getElementById("delivery-time").value = "";
+            toggleCart(false);
+            alert("ĐẶT HÀNG THÀNH CÔNG!\nMã đơn hàng: " + orderRef.id);
         }).catch(error => {
-            console.error(error);
+            console.error("Lỗi lưu đơn hàng:", error);
             alert("Không thể lưu đơn hàng. Hãy kiểm tra Firebase!");
         });
-
     } catch (error) {
         console.error(error);
         alert(error.message);
     }
 }
-    
 
 // Cho phép các nút onclick trong HTML gọi được hàm
 window.renderProducts = renderProducts;
 window.addToCart = addToCart;
 window.changeQuantity = changeQuantity;
 window.toggleCart = toggleCart;
+window.setDeliveryMode = setDeliveryMode;
 window.checkout = checkout;
 window.openAddressModal = openAddressModal;
 

@@ -800,3 +800,62 @@ footer h3 {
         padding: 9px;
     }
 }
+
+/* ===== GIỎ HÀNG KIỂU BÁCH HÓA XANH - VƯỜN XANH MARKET ===== */
+.cart-overlay { position:fixed; inset:0; background:rgba(0,0,0,.48); z-index:29; opacity:0; visibility:hidden; transition:.25s; }
+.cart-overlay.show { opacity:1; visibility:visible; }
+.cart-panel { display:flex; flex-direction:column; position:fixed; z-index:30; top:0; right:0; width: min(520px, 100%); height:100dvh; max-height:100dvh; padding:0; background:#f1f3f5; box-shadow:-8px 0 28px #0002; overflow:hidden; transform:translateX(105%); transition:transform .28s ease; }
+.cart-panel.open { transform:translateX(0); }
+.cart-heading { flex:0 0 58px; display:grid; grid-template-columns:48px 1fr 48px; align-items:center; background:#fff; border-bottom:1px solid #e8e8e8; margin:0; padding:0 10px; }
+.cart-heading h2 { text-align:center; font-size:18px; margin:0; color:#333; }
+.cart-back,.cart-close { border:0; background:transparent; font-size:27px; color:#333; cursor:pointer; }
+.cart-close { font-size:25px; }
+.cart-content { flex:1; overflow-y:auto; padding:10px 12px 18px; }
+.delivery-tabs { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:5px; background:#e6e9ed; border-radius:10px; margin-bottom:10px; }
+.delivery-tab { min-height:42px; border:0; border-radius:8px; background:transparent; color:#555; font-weight:700; cursor:pointer; }
+.delivery-tab.active { background:#fff; color:#087b38; box-shadow:0 1px 5px #00000014; }
+.cart-address-card,.pickup-note,.cart-products-card,.cart-summary-card,.payment-card { background:#fff; border-radius:10px; margin-bottom:9px; }
+.cart-address-card { display:flex; align-items:center; gap:10px; padding:13px 12px; cursor:pointer; }
+.cart-address-icon { font-size:22px; }
+.cart-address-text { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.cart-address-text strong { font-size:14px; }
+.cart-address-text span { font-size:13px; line-height:1.45; color:#444; overflow-wrap:anywhere; }
+.cart-address-text small { color:#777; font-size:12px; }
+.cart-chevron { font-size:25px; color:#777; }
+.pickup-note { padding:14px; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.pickup-note[hidden],.cart-address-card[hidden] { display:none; }
+.delivery-time-label { display:block; background:#fff; padding:13px 12px 5px; border-radius:10px 10px 0 0; font-size:13px; font-weight:600; }
+.delivery-time { width:100%; padding:10px 12px 13px; border:0; border-radius:0 0 10px 10px; background:#fff; font-size:14px; outline-color:#07833c; margin-bottom:9px; }
+.cart-products-card { padding:13px 12px; }
+.cart-section-title { font-weight:700; font-size:14px; margin-bottom:8px; }
+.cart-row { display:flex; align-items:flex-start; gap:10px; padding:13px 0; border-bottom:1px solid #eee; }
+.cart-product-image { width:68px; height:68px; object-fit:contain; border-radius:8px; background:#f7f7f7; }
+.cart-product-info { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.cart-product-info strong { font-size:13px; line-height:1.35; }
+.cart-product-info small { color:#888; font-size:12px; }
+.cart-product-price { color:#07833c; font-size:13px; }
+.cart-line-total { white-space:nowrap; font-size:13px; }
+.quantity-control { display:flex; align-items:center; gap:0; align-self:flex-start; border:1px solid #ddd; border-radius:6px; overflow:hidden; margin-top:4px; }
+.quantity-control button { width:31px; height:28px; border:0; background:#f7f7f7; color:#333; font-size:18px; cursor:pointer; }
+.quantity-control span { min-width:30px; text-align:center; font-size:13px; }
+.cart-empty { padding:20px 5px; text-align:center; color:#888; font-size:13px; }
+.cart-summary-card { padding:13px 12px; }
+.summary-line { display:flex; justify-content:space-between; gap:12px; padding:7px 0; font-size:13px; }
+.summary-line strong { font-size:14px; }
+.total-line { border-top:1px solid #e8e8e8; margin-top:5px; padding-top:12px; }
+.total-line strong:last-child { color:#087b38; font-size:16px; }
+.shipping-hint { display:block; color:#888; font-size:11px; margin-top:3px; }
+.payment-card { padding:13px 12px; }
+.payment-option { display:flex; align-items:center; gap:10px; border:1px solid #e3e3e3; border-radius:8px; padding:12px 10px; margin-top:8px; font-size:13px; cursor:pointer; }
+.payment-option:has(input:checked) { border-color:#07833c; background:#f2fff5; }
+.payment-option input { accent-color:#07833c; width:18px; height:18px; }
+.payment-symbol { font-size:19px; color:#087b38; }
+.cart-bottom-bar { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#fff; box-shadow:0 -2px 10px #00000010; }
+.bottom-total { display:flex; flex-direction:column; gap:4px; }
+.bottom-total small { color:#777; font-size:11px; }
+.bottom-total strong { color:#087b38; font-size:16px; }
+.place-order-button { flex:1; max-width:245px; border:0; border-radius:8px; padding:14px 10px; background:#07833c; color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+.place-order-button span { display:inline-flex; justify-content:center; align-items:center; width:21px; height:21px; margin-right:4px; border-radius:50%; background:#ffe500; color:#333; font-size:12px; }
+body.cart-is-open { overflow:hidden; }
+@media (min-width:700px) { .cart-panel { width:480px; } }
+@media (max-width:420px) { .cart-content { padding:8px; } .cart-bottom-bar { padding-left:9px; padding-right:9px; } .place-order-button { font-size:13px; } }

@@ -138,26 +138,80 @@
 
     </section>
 
-    <!-- GIỎ HÀNG -->
-    <div class="cart-panel" id="cart-panel">
-
+    <!-- GIỎ HÀNG THEO PHONG CÁCH BÁCH HÓA XANH -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart(false)"></div>
+    <section class="cart-panel" id="cart-panel" aria-label="Giỏ hàng">
         <div class="cart-heading">
-            <h2>Giỏ hàng của bạn</h2>
-            <button onclick="toggleCart()">✖</button>
+            <button class="cart-back" type="button" onclick="toggleCart(false)" aria-label="Đóng giỏ hàng">‹</button>
+            <h2>Giỏ hàng</h2>
+            <button class="cart-close" type="button" onclick="toggleCart(false)" aria-label="Đóng">×</button>
         </div>
 
-        <div id="cart-items"></div>
+        <div class="cart-content">
+            <div class="delivery-tabs">
+                <button type="button" class="delivery-tab active" data-mode="home" onclick="setDeliveryMode('home')">Giao hàng tận nhà</button>
+                <button type="button" class="delivery-tab" data-mode="pickup" onclick="setDeliveryMode('pickup')">Nhận tại cửa hàng</button>
+            </div>
 
-        <div class="cart-total">
-            <h3>
-                Tổng tiền:
-                <span id="cart-total">0đ</span>
-            </h3>
+            <div class="cart-address-card" id="cart-address-card" onclick="openAddressModal()">
+                <div class="cart-address-icon">📍</div>
+                <div class="cart-address-text">
+                    <strong id="cart-address-title">Địa chỉ nhận hàng</strong>
+                    <span id="cart-address-detail">Thêm địa chỉ giao hàng của bạn</span>
+                    <small id="cart-address-contact"></small>
+                </div>
+                <span class="cart-chevron">›</span>
+            </div>
 
-            <button onclick="checkout()">Đặt hàng</button>
+            <div class="pickup-note" id="pickup-note" hidden>
+                <strong>Vườn Xanh Market</strong>
+                <span>Nhận hàng tại cửa hàng. Địa chỉ cửa hàng sẽ được xác nhận khi xử lý đơn.</span>
+            </div>
+
+            <label class="delivery-time-label" for="delivery-time">Chọn thời gian giao hàng</label>
+            <select id="delivery-time" class="delivery-time">
+                <option value="">Chọn thời gian nhận hàng</option>
+                <option value="Sớm nhất có thể">Sớm nhất có thể</option>
+                <option value="08:00 - 10:00">08:00 - 10:00</option>
+                <option value="10:00 - 12:00">10:00 - 12:00</option>
+                <option value="13:00 - 15:00">13:00 - 15:00</option>
+                <option value="15:00 - 17:00">15:00 - 17:00</option>
+                <option value="17:00 - 19:00">17:00 - 19:00</option>
+            </select>
+
+            <div class="cart-products-card">
+                <div class="cart-section-title">Sản phẩm đã chọn</div>
+                <div id="cart-items"></div>
+                <div class="cart-empty" id="cart-empty">Giỏ hàng của bạn đang trống.</div>
+            </div>
+
+            <div class="cart-summary-card">
+                <div class="summary-line"><span>Tiền hàng</span><strong id="cart-subtotal">0đ</strong></div>
+                <div class="summary-line"><span>Phí giao hàng</span><span id="cart-shipping-fee">Chưa xác định</span></div>
+                <div class="summary-line total-line"><strong>Tổng thanh toán</strong><strong id="cart-total">0đ</strong></div>
+                <small class="shipping-hint">Phí giao hàng (nếu có) sẽ được cửa hàng xác nhận.</small>
+            </div>
+
+            <div class="payment-card">
+                <div class="cart-section-title">Hình thức thanh toán</div>
+                <label class="payment-option">
+                    <input type="radio" name="payment-method" value="Chuyển khoản" checked>
+                    <span class="payment-symbol">▤</span>
+                    <span>Chuyển khoản</span>
+                </label>
+                <label class="payment-option">
+                    <input type="radio" name="payment-method" value="Thanh toán khi nhận hàng">
+                    <span class="payment-symbol">▣</span>
+                    <span>Thanh toán khi nhận hàng</span>
+                </label>
+            </div>
         </div>
 
-    </div>
+        <div class="cart-bottom-bar">
+            <div class="bottom-total"><small>Tổng thanh toán</small><strong id="cart-bottom-total">0đ</strong></div>
+            <button type="button" class="place-order-button" onclick="checkout()"><span id="cart-bottom-count">0</span> 🛒 Đặt hàng</button>
+        </div>
+    </section>
 
     <!-- FOOTER -->
     <footer>
