@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị Vườn Xanh Market</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f7ef;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #228b22;
+            text-align: center;
+        }
+
+        .login {
+            max-width: 420px;
+            margin: 50px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #228b22;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .logout {
+            background: #d9534f;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #228b22;
+            color: white;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        #message {
+            color: #d9534f;
+        }
+
+        #admin-page {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ĐĂNG NHẬP -->
+    <div class="login" id="login-page">
+
+        <h1>VƯỜN XANH MARKET</h1>
+
+        <h3>Đăng nhập quản trị viên</h3>
+
+        <form id="login-form">
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Email quản trị"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Mật khẩu"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                ĐĂNG NHẬP
+            </button>
+
+            <button type="button" id="reset-password"
+                style="margin-top:10px;background:#555;width:100%">
+                ĐỔI MẬT KHẨU
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+
+    <!-- TRANG QUẢN LÝ -->
+    <div class="container" id="admin-page">
+
+        <div class="top">
+
+            <h1>QUẢN LÝ ĐƠN HÀNG</h1>
+
+            <div>
+                <button onclick="loadOrders()">
+                    Làm mới
+                </button>
+
+                <button class="logout" onclick="logoutAdmin()">
+                    Đăng xuất
+                </button>
+            </div>
+
+        </div>
+
+        <p>Hệ thống quản lý cửa hàng Vườn Xanh Market</p>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Mã đơn hàng</th>
+                        <th>Khách hàng</th>
+                        <th>Số điện thoại</th>
+                        <th>Địa chỉ</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+
+                <tbody id="order-list">
+
+                    <tr>
+                        <td colspan="6">Đang tải đơn hàng...</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <script type="module">
+
+        import { db, auth } from "./firebase-config.js";
+
+        import {
+            collection,
+            getDocs,
+            doc,
+            updateDoc
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+        import {
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut,
+            sendPasswordResetEmail
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+
+        const loginPage = document.getElementById("login-page");
+        const adminPage = document.getElementById("admin-page");
+        const message = document.getElementById("message");
+        document.getElementById("reset-password").onclick =
+            async function() {
+
+                const email =
+                    document.getElementById("email").value.trim();
+
+                if (!email) {
+                    message.textContent = "Vui lòng nhập email quản trị!";
+                    return;
+                }
+
+                try {
+                    await sendPasswordResetEmail(auth, email);
+
+                    message.style.color = "green";
+                    message.textContent =
+                        "Đã gửi email đổi mật khẩu. Hãy kiểm tra hộp thư của bạn!";
+
+                } catch (error) {
+                    console.error(error);
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "Không gửi được email. Hãy kiểm tra địa chỉ email!";
+                }
+            };
+
+
+        // Đăng nhập
+        document.getElementById("login-form").onsubmit =
+            async function(event) {
+
+                event.preventDefault();
+
+                const email =
+                    document.getElementById("email").value.trim();
+
+                const password =
+                    document.getElementById("password").value;
+
+                const button =
+                    document.getElementById("login-button");
+
+                button.disabled = true;
+                button.textContent = "ĐANG ĐĂNG NHẬP...";
+
+                try {
+
+                    await signInWithEmailAndPassword(
+                        auth,
+                        email,
+                        password
+                    );
+
+                    message.textContent = "";
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    message.textContent =
+                        "Đăng nhập thất bại. Hãy kiểm tra email và mật khẩu.";
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = "ĐĂNG NHẬP";
+
+                }
+            };
+
+
+        // Kiểm tra tài khoản đăng nhập
+        onAuthStateChanged(auth, user => {
+
+            if (user) {
+
+                loginPage.style.display = "none";
+                adminPage.style.display = "block";
+
+                loadOrders();
+
+            } else {
+
+                loginPage.style.display = "block";
+                adminPage.style.display = "none";
+
+            }
+
+        });
+
+
+        // Tải danh sách đơn hàng
+        async function loadOrders() {
+
+            const container =
+                document.getElementById("order-list");
+
+            container.innerHTML = `
+                <tr>
+                    <td colspan="6">Đang tải...</td>
+                </tr>
+            `;
+
+            try {
+
+                const snapshot = await getDocs(
+                    collection(db, "orders")
+                );
+
+                container.innerHTML = "";
+
+                if (snapshot.empty) {
+
+                    container.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                Chưa có đơn hàng nào.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                snapshot.forEach(orderDoc => {
+
+                    const order = orderDoc.data();
+
+                    const tr = document.createElement("tr");
+
+                    const values = [
+                        orderDoc.id,
+                        order.customerName || "",
+                        order.phone || "",
+                        order.address || "",
+                        Number(order.total || 0).toLocaleString("vi-VN") + "đ"
+                    ];
+
+                    values.forEach(value => {
+                        const td = document.createElement("td");
+                        td.textContent = value;
+                        tr.appendChild(td);
+                    });
+
+                    // Tạo ô trạng thái
+                    const statusTd = document.createElement("td");
+
+                    const select = document.createElement("select");
+
+                    const statuses = [
+                        { value: "pending", label: "Chờ xác nhận" },
+                        { value: "shipping", label: "Đang giao" },
+                        { value: "completed", label: "Hoàn thành" },
+                        { value: "cancelled", label: "Đã hủy" }
+                    ];
+
+                    statuses.forEach(status => {
+                        const option = document.createElement("option");
+                        option.value = status.value;
+                        option.textContent = status.label;
+
+                        if ((order.status || "pending") === status.value) {
+                            option.selected = true;
+                        }
+
+                        select.appendChild(option);
+                    });
+
+                    select.addEventListener("change", async function() {
+
+                        try {
+                            await updateDoc(
+                                doc(db, "orders", orderDoc.id),
+                                {
+                                    status: select.value
+                                }
+                            );
+
+                            alert("Cập nhật trạng thái thành công!");
+
+                        } catch (error) {
+                            console.error(error);
+                            alert("Không thể cập nhật. Hãy kiểm tra Firestore Rules.");
+                            select.value = order.status || "pending";
+                        }
+
+                    });
+
+                    statusTd.appendChild(select);
+                    tr.appendChild(statusTd);
+
+                    container.appendChild(tr);
+
+                });
+
+            } catch (error) {
+
+                console.error("Lỗi tải đơn hàng:", error);
+
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            Không thể tải đơn hàng.
+                            Hãy kiểm tra UID và Firestore Rules.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+
+        // Đăng xuất
+        async function logoutAdmin() {
+
+            await signOut(auth);
+
+        }
+
+
+        window.loadOrders = loadOrders;
+        window.logoutAdmin = logoutAdmin;
+
+    </script>
+
+</body>
+</html>

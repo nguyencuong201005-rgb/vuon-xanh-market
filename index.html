@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vườn Xanh Market - Thực phẩm tươi ngon</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- THANH THÔNG BÁO -->
+    <div class="top-bar">
+        <span>🌿 Vườn Xanh Market - Thực phẩm tươi ngon mỗi ngày</span>
+        <span>🚚 Giao hàng tận nhà | 💚 Chất lượng cho mọi gia đình</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="main-header" id="home">
+
+        <a href="#home" class="logo">
+            <span class="logo-icon">🌿</span>
+            <span>VƯỜN XANH <small>MARKET</small></span>
+        </a>
+        <button class="address-button" onclick="openAddressModal()">
+            📍 Địa chỉ giao hàng
+        </button>
+
+        <button class="cart-button" onclick="toggleCart()">
+            🛒 Giỏ hàng
+            (<span id="cart-count">0</span>)
+        </button>
+
+    </header>
+
+    <!-- KHU VỰC MUA SẮM -->
+    <main id="products" class="shop-layout">
+
+        <!-- THANH DANH MỤC BÊN TRÁI -->
+        <aside class="sidebar">
+
+            <h3>🔎 Tìm sản phẩm</h3>
+
+            <div class="sidebar-search">
+                <input
+                    type="text"
+                    id="search"
+                    placeholder="Nhập tên sản phẩm..."
+                    oninput="renderProducts()"
+                >
+            </div>
+
+            <h3 class="sidebar-title">
+                DANH MỤC SẢN PHẨM
+            </h3>
+
+            <div class="sidebar-categories">
+
+                <button
+                    class="category-card active"
+                    onclick="selectCategory('Tất cả', this)">
+                    🛍️ Tất cả sản phẩm
+                </button>
+
+                <button
+                    class="category-card"
+                    onclick="selectCategory('Rau ăn lá', this)">
+                    🥬 Rau ăn lá
+                </button>
+
+                <button
+                    class="category-card"
+                    onclick="selectCategory('Củ quả', this)">
+                    🥕 Củ quả
+                </button>
+
+                <button
+                    class="category-card"
+                    onclick="selectCategory('Trái cây', this)">
+                    🍎 Trái cây
+                </button>
+
+                <button
+                    class="category-card"
+                    onclick="selectCategory('Thực phẩm', this)">
+                    🥩 Thực phẩm
+                </button>
+
+            </div>
+
+            <!-- GIỮ SELECT ĐỂ SCRIPT.JS LỌC SẢN PHẨM -->
+            <select id="category" style="display:none">
+                <option value="Tất cả">Tất cả</option>
+                <option value="Rau ăn lá">Rau ăn lá</option>
+                <option value="Củ quả">Củ quả</option>
+                <option value="Trái cây">Trái cây</option>
+                <option value="Thực phẩm">Thực phẩm</option>
+            </select>
+
+        </aside>
+
+        <!-- DANH SÁCH SẢN PHẨM BÊN PHẢI -->
+        <section class="product-content">
+
+            <div class="section-heading">
+
+                <span class="section-label">
+                    VƯỜN XANH MARKET
+                </span>
+
+                <h2>🛍️ SẢN PHẨM TƯƠI NGON</h2>
+
+                <p>
+                    Khám phá các sản phẩm đang có tại cửa hàng
+                </p>
+
+            </div>
+
+            <!-- FIREBASE HIỂN THỊ SẢN PHẨM TẠI ĐÂY -->
+            <div class="product-list" id="product-list"></div>
+
+        </section>
+
+    </main>
+
+    <!-- GIỚI THIỆU -->
+    <section id="about" class="about">
+
+        <span class="section-label">VỀ CHÚNG TÔI</span>
+
+        <h2>🌿 Vườn Xanh Market</h2>
+
+        <p>
+            Chúng tôi hướng đến việc cung cấp rau củ, trái cây
+            và thực phẩm tươi ngon, chất lượng cho mọi gia đình.
+        </p>
+
+    </section>
+
+    <!-- GIỎ HÀNG -->
+    <div class="cart-panel" id="cart-panel">
+
+        <div class="cart-heading">
+            <h2>Giỏ hàng của bạn</h2>
+            <button onclick="toggleCart()">✖</button>
+        </div>
+
+        <div id="cart-items"></div>
+
+        <div class="cart-total">
+            <h3>
+                Tổng tiền:
+                <span id="cart-total">0đ</span>
+            </h3>
+
+            <button onclick="checkout()">Đặt hàng</button>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <h3>🌿 VƯỜN XANH MARKET</h3>
+
+        <p>
+            Thực phẩm tươi ngon - Chăm sóc sức khỏe gia đình
+        </p>
+
+        <p>
+            © Vườn Xanh Market. All rights reserved.
+        </p>
+
+    </footer>
+
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>
